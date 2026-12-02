@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Survey on Poor Study Habits Among Students</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f7ff;--card:#ffffff;--ink:#0f1d33;--mut:#52627a;--red:#1d6fe0;--red2:#0b3d91;--soft:#dfeafd;--line:#c6d8f5;--on:#fff;
+--shadow:0 10px 30px rgba(29,111,224,.12);
+font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--ink:#e8f0fb;--mut:#9db0cc;--red:#5aa9ff;--red2:#1d6fe0;--soft:#1b2c4a;--line:#2a3f66;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--ink:#e8f0fb;--mut:#9db0cc;--red:#5aa9ff;--red2:#1d6fe0;--soft:#1b2c4a;--line:#2a3f66;--shadow:0 10px 30px rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:inherit;line-height:1.6}
+.hero{background:linear-gradient(135deg,#0b3d91 0%,#1d6fe0 55%,#5aa9ff 100%);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 48px) 20px 90px;text-align:center;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.1)}
+.hero:before{width:260px;height:260px;top:-90px;right:-60px}
+.hero:after{width:180px;height:180px;bottom:-70px;left:-40px}
+.hero>*{position:relative}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:99px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+h1{font-size:clamp(1.7rem,5vw,2.8rem);line-height:1.15;margin:16px auto 14px;max-width:760px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.chips span{background:rgba(255,255,255,.16);padding:5px 12px;border-radius:99px;font-size:.8rem}
+main{max-width:760px;margin:-56px auto 0;padding:0 16px 80px;position:relative}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);padding:24px;margin-bottom:18px}
+.intro p{margin:.5em 0;color:var(--mut);font-size:.95rem}
+.intro strong{color:var(--red)}
+.prog{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;margin-bottom:6px;font-size:.8rem;color:var(--mut)}
+.track{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:6px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--red2),var(--red));border-radius:99px;transition:width .35s}
+.q{animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.q h3{display:flex;gap:12px;align-items:flex-start;font-size:1.02rem;margin:0 0 16px;font-weight:600}
+.num{flex:none;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;display:grid;place-items:center;font-size:.9rem;font-weight:700}
+.opts{display:grid;gap:8px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+label.o{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:.92rem;transition:.18s;background:var(--card)}
+.row label.o{justify-content:center;text-align:center}
+label.o:hover{border-color:var(--red);transform:translateY(-1px)}
+label.o input{position:absolute;opacity:0;pointer-events:none}
+label.o:has(input:checked){background:linear-gradient(135deg,var(--red2),var(--red));border-color:transparent;color:#fff;font-weight:600;box-shadow:0 6px 16px rgba(29,111,224,.3)}
+label.o:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.q.bad{border-color:var(--red);box-shadow:0 0 0 3px var(--soft)}
+button{width:100%;background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;border:0;border-radius:14px;padding:16px;font:700 1.05rem inherit;font-family:inherit;cursor:pointer;box-shadow:0 10px 24px rgba(29,111,224,.35);transition:.2s}
+button:hover{transform:translateY(-2px)}
+button:disabled{opacity:.5;transform:none}
+.msg{margin-top:14px;text-align:center;color:var(--mut);font-size:.9rem}
+.err{color:var(--red);font-weight:600}
+.hide{display:none}
+.thanks{text-align:center;padding:40px 24px}
+.thanks .big{font-size:3rem}
+.thanks h2{color:var(--red);margin:.2em 0}
+.bar{height:10px;background:linear-gradient(90deg,var(--red2),var(--red));border-radius:99px;margin:3px 0 10px}
+.res{font-size:.88rem}
+.res h4{margin:18px 0 8px;font-size:.95rem}
+.credits{background:linear-gradient(135deg,#0b3d91,#1d6fe0);color:#fff;text-align:center;padding:40px 20px 28px}
+.credits h2{margin:0 0 6px;font-size:1.3rem;font-weight:700;letter-spacing:.04em}
+.credits .role{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;opacity:.75;margin-top:16px}
+.credits .name{font-weight:600;font-size:1.02rem}
+.credits .fine{margin-top:22px;font-size:.78rem;opacity:.8}
+.out{margin-top:18px;text-align:center}
+.ostars{font-size:2.4rem;letter-spacing:4px;color:#f5b301}
+.ostars i{font-style:normal;color:var(--line)}
+.olabel{font-size:1.5rem;font-weight:800;color:var(--red);margin-top:4px}
+.opct{display:inline-block;margin:8px 0;background:var(--soft);padding:4px 14px;border-radius:99px;font-weight:600;font-size:.9rem}
+.otip{color:var(--mut);font-size:.92rem;max-width:520px;margin:8px auto 0}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+</style>
+</head>
+<body>
+<header class="hero">
+<span class="badge">Student Survey</span>
+<h1>📚 Survey on Poor Study Habits Among Students</h1>
+<div class="chips"><span>Procrastination</span><span>Time management</span><span>Distractions</span><span>Cramming</span><span>Inconsistent routines</span></div>
+</header>
+
+<main>
+<div class="card intro">
+<p>Poor study habits refer to behaviors and practices that may make learning less effective, such as procrastinating, lack of time management, distractions, cramming, and inconsistent study routines. These habits may affect students’ concentration, understanding of lessons, academic performance, and motivation.</p>
+<p>This survey aims to gather information about students’ experiences with poor study habits, identify common challenges they encounter when studying, and understand how these habits affect their academic and daily lives. The responses may help raise awareness and encourage students to develop better study routines, improve their learning strategies, and become more responsible in managing their academic tasks.</p>
+<p><strong>Please read each question carefully and answer honestly based on your own experiences.</strong></p>
+</div>
+
+<div id="done" class="card thanks hide"><div class="big">🎉</div><h2>Thank you!</h2><p>Here is your study habits outcome based on your answers:</p><div class="out" id="outcome"></div><p id="savedtxt" class="msg"></p></div>
+
+<div id="survey">
+<div class="prog"><div>Answered <b id="cnt">0</b> of <span id="tot"></span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+<form id="f" onsubmit="return false"></form>
+<button id="send">Submit survey</button>
+<div id="msg" class="msg"></div>
+</div>
+
+<section id="admin" class="card hide" style="margin-top:28px">
+<h2 style="margin-top:0;color:var(--red)">Results <small id="n"></small></h2>
+<div id="out" class="res"></div>
+</section>
+</main>
+<section class="credits" id="credits">
+<h2>✨ Credits</h2>
+<div class="role">Survey created by</div>
+<div class="name">Group 6</div>
+<div class="role">Subject / Class</div>
+<div class="name">Philosophy - 11 ACAD D</div>
+<div class="role">Adviser</div>
+<div class="name">Jeseca Nacuspag</div>
+<div class="fine">Thank you to all students who took part in this survey. 📚<br>Your answers are used only for this study.</div>
+</section>
+
+<script>
+const L=["Always","Often","Sometimes","Rarely","Never"];
+const Q=[
+{id:"procrastinate",t:"Do you often procrastinate or delay doing your schoolwork?",o:L},
+{id:"distracted",t:"Do you find yourself distracted by your phone, social media, games, or other activities while studying?",o:L},
+{id:"lastminute",t:"Do you usually study only when an exam, quiz, or deadline is approaching?",o:L},
+{id:"timemgmt",t:"Do you have difficulty managing your time between schoolwork and other activities?",o:L},
+{id:"late",t:"Do you often fail to complete your assignments or school tasks on time?",o:L},
+{id:"reason",t:"What do you think is the main reason for your poor study habits?",o:["Too much use of social media or gadgets","Lack of motivation","Poor time management","Laziness or procrastination","Lack of a proper study environment","Tiredness or lack of sleep","Difficulty understanding lessons","Other"]},
+{id:"distraction",t:"What distracts you the most when you are studying?",o:["Cellphone or social media","Noise from surroundings","Friends or family","Online games","Television or videos","Daydreaming or loss of concentration","Other"]},
+{id:"start",t:"What makes it difficult for you to start studying?",o:["I feel tired or sleepy.","I feel unmotivated.","I don’t know where to start.","I have too many tasks to complete.","I prefer doing other activities.","I find the lessons difficult.","Other"]},
+{id:"performance",t:"Do your poor study habits affect your academic performance?",o:L},
+{id:"stress",t:"Have you ever experienced stress or pressure because you did not study or finish your schoolwork on time?",o:L}
+];
+const f=document.getElementById("f"),msg=document.getElementById("msg"),send=document.getElementById("send");
+document.getElementById("tot").textContent=Q.length;
+Q.forEach((q,i)=>{
+ const d=document.createElement("div");d.className="card q";d.style.animationDelay=Math.min(i*60,400)+"ms";
+ const h=document.createElement("h3");
+ const n=document.createElement("span");n.className="num";n.textContent=i+1;
+ const t=document.createElement("span");t.textContent=q.t;h.append(n,t);d.appendChild(h);
+ const w=document.createElement("div");w.className="opts"+(q.o===L?" row":"");
+ q.o.forEach(o=>{const l=document.createElement("label");l.className="o";
+  const x=document.createElement("input");x.type="radio";x.name=q.id;x.value=o;
+  const s=document.createElement("span");s.textContent=o;l.append(x,s);w.appendChild(l)});
+ d.appendChild(w);f.appendChild(d);
+});
+f.addEventListener("change",e=>{
+ e.target.closest(".q").classList.remove("bad");
+ const k=Q.filter(q=>f.querySelector('input[name="'+q.id+'"]:checked')).length;
+ document.getElementById("cnt").textContent=k;
+ document.getElementById("fill").style.width=(k/Q.length*100)+"%";
+});
+let db=null,uid=null,user=null;
+(async()=>{
+ try{user=await claude.use("user");db=await claude.use("db");if(user)uid=await user.id()}catch(e){}
+ if(!db||!uid){msg.textContent="Note: submitting works only when this page is opened through its Claude link while signed in.";}
+ try{if(user&&await user.canEdit())showResults()}catch(e){}
+})();
+function collect(){const a={};Q.forEach(q=>{const c=f.querySelector('input[name="'+q.id+'"]:checked');a[q.id]=c?c.value:""});return a}
+send.onclick=async()=>{
+ const a=collect();
+ const miss=Q.findIndex(q=>!a[q.id]);
+ if(miss>-1){
+  f.children[miss].classList.add("bad");
+  msg.className="msg err";msg.textContent="Please answer question "+(miss+1)+".";
+  f.children[miss].scrollIntoView({behavior:"smooth",block:"center"});return}
+
+ const sc=outcome(a);
+ let saved=false;
+ if(db&&uid){
+  send.disabled=true;
+  try{await db.collection("responses").doc(uid).set({...a,score:sc.pct,at:Date.now()});saved=true}
+  catch(e){send.disabled=false;msg.className="msg err";msg.textContent="Couldn’t save your response. Please try again.";return}
+ }
+ renderOutcome(sc,saved);
+ document.getElementById("survey").classList.add("hide");
+ document.getElementById("done").classList.remove("hide");scrollTo(0,0);
+};
+const SCORED=["procrastinate","distracted","lastminute","timemgmt","late","performance","stress"];
+function outcome(a){
+ const pts=SCORED.reduce((t,id)=>t+(4-L.indexOf(a[id])),0);
+ const pct=Math.round(pts/(SCORED.length*4)*100);
+ const T=[[25,5,"Excellent study habits","You have strong, healthy study habits. Keep your routine going and share your tips with classmates."],
+ [45,4,"Good study habits","You study well most of the time. A few small tweaks, like a fixed schedule, can make you even better."],
+ [65,3,"Fair study habits","Some habits are holding you back. Try a daily plan, short study blocks, and keeping your phone away while studying."],
+ [80,2,"Poor study habits","Your habits are affecting your studies. Start small: set one study time each day and remove your top distraction."],
+ [101,1,"Very poor study habits","Your habits need attention. Try to talk to a teacher or friend, make a simple weekly plan, and build one habit at a time."]];
+ const t=T.find(x=>pct<=x[0]);
+ return {pct,stars:t[1],label:t[2],tip:t[3]};
+}
+function renderOutcome(sc,saved){
+ const o=document.getElementById("outcome");o.textContent="";
+ const st=document.createElement("div");st.className="ostars";
+ st.textContent="★".repeat(sc.stars);
+ const g=document.createElement("i");g.textContent="★".repeat(5-sc.stars);st.appendChild(g);
+ const lb=document.createElement("div");lb.className="olabel";lb.textContent=sc.label;
+ const pc=document.createElement("div");pc.className="opct";pc.textContent="Poor-habit score: "+sc.pct+"%";
+ const tp=document.createElement("div");tp.className="otip";tp.textContent=sc.tip;
+ o.append(st,lb,pc,tp);
+ document.getElementById("savedtxt").textContent=saved?"Your response has been recorded.":"Your response was not saved because this page is not connected to the survey link.";
+}
+async function showResults(){
+ try{
+  const snap=await db.collection("responses").get();
+  const rows=snap.docs.map(d=>d.data());
+  document.getElementById("admin").classList.remove("hide");
+  document.getElementById("n").textContent="("+rows.length+" responses)";
+  const out=document.getElementById("out");out.textContent="";
+  const sv=rows.map(r=>r.score).filter(x=>typeof x==="number");
+  const hh=document.createElement("h4");hh.textContent="Average poor-habit score";out.appendChild(hh);
+  const pp=document.createElement("div");pp.textContent=sv.length?Math.round(sv.reduce((x,y)=>x+y,0)/sv.length)+"% (lower is better)":"No scores yet";out.appendChild(pp);
+  Q.forEach(q=>{
+   const c={};q.o.forEach(o=>c[o]=0);
+   rows.forEach(r=>{if(r[q.id] in c)c[r[q.id]]++});
+   const h=document.createElement("h4");h.textContent=q.t;out.appendChild(h);
+   q.o.forEach(o=>{const p=rows.length?Math.round(c[o]/rows.length*100):0;
+    const l=document.createElement("div");l.textContent=o+" — "+c[o]+" ("+p+"%)";
+    const b=document.createElement("div");b.className="bar";b.style.width=Math.max(p,1)+"%";out.append(l,b)});
+  });
+ }catch(e){}
+}
+</script>
+</body>
+</html>
