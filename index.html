@@ -78,6 +78,34 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
 .credits .role{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;opacity:.75;margin-top:16px}
 .credits .name{font-weight:600;font-size:1.02rem}
 .credits .fine{margin-top:22px;font-size:.78rem;opacity:.8}
+
+/* ===== fancy theme ===== */
+body{background:radial-gradient(circle at 10% 20%,rgba(90,169,255,.22),transparent 40%),radial-gradient(circle at 90% 60%,rgba(139,92,246,.18),transparent 40%),var(--bg);min-height:100vh}
+.hero{background:linear-gradient(120deg,#0b3d91,#1d6fe0,#6d4de0,#1d6fe0,#0b3d91);background-size:300% 300%;animation:flow 14s ease infinite;border-radius:0 0 40px 40px}
+@keyframes flow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.hero:before,.hero:after{animation:float 7s ease-in-out infinite}
+.hero:after{animation-delay:-3s}
+@keyframes float{50%{transform:translateY(22px) scale(1.08)}}
+h1{text-shadow:0 6px 24px rgba(0,0,0,.25)}
+.chips span{border:1px solid rgba(255,255,255,.35);transition:.2s}
+.chips span:hover{background:rgba(255,255,255,.32);transform:translateY(-3px)}
+.card{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;transition:box-shadow .25s,transform .25s}
+.card:hover{box-shadow:0 18px 44px rgba(29,111,224,.22)}
+.q:focus-within{border-color:var(--red)}
+#signup,#login{border-top:6px solid #6d4de0}
+h2.t{font-size:1.45rem}
+.btn{position:relative;overflow:hidden;background:linear-gradient(120deg,#0b3d91,#1d6fe0,#6d4de0);border-radius:99px}
+.btn:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3.2s infinite}
+@keyframes shine{60%,100%{left:130%}}
+.num,.fill,.bar,label.o:has(input:checked){background:linear-gradient(135deg,#0b3d91,#1d6fe0 55%,#6d4de0)}
+label.o:has(input:checked){animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.04)}}
+.prog{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 14px;border-radius:0 0 16px 16px}
+.stat{border:1px solid var(--line)}
+.ostars{animation:pop .8s 2;text-shadow:0 0 18px rgba(245,179,1,.45)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:50;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -281,6 +309,17 @@ function showOutcome(pct){
   $("outcome").replaceChildren(s,el("div",label,"olabel"),el("div","Study habit score: "+pct+"%","opct"),el("p",tip,"otip"));
 }
 
+function confetti(){
+  const colors=["#1d6fe0","#5aa9ff","#6d4de0","#f5b301","#ff6fa5"];
+  for(let i=0;i<90;i++){
+    const c=el("div",undefined,"confetti");
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=2+Math.random()*2+"s";
+    c.style.animationDelay=Math.random()*.6+"s";
+    document.body.append(c);setTimeout(()=>c.remove(),5000);
+  }
+}
 $("send").addEventListener("click",async()=>{
   const a=answers(),missing=Q.filter(q=>!a[q.id]);
   if(missing.length){
@@ -296,7 +335,7 @@ $("send").addEventListener("click",async()=>{
     await api.save({...student,answers:a,score:pct,date:new Date().toISOString()});
     finished=true;showOutcome(pct);
     $("thanks").textContent="Thank you, "+student.name+"!";
-    show("survey");$("done").scrollIntoView();
+    show("survey");$("done").scrollIntoView();confetti();
   }catch(e){
     console.error(e);
     $("send").disabled=false;$("msg").className="msg err";
