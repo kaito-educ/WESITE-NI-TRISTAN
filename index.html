@@ -96,7 +96,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
 
 <form id="signup" class="card">
 <h2 class="t">👋 Sign up first</h2>
-<div class="msg" style="text-align:left;margin:0">Your name and answers can be seen by the survey admin.</div>
+<div class="msg" style="text-align:left;margin:0">Your details are saved when you tap Start survey, even if you do not finish. The survey admin can see them and your answers.</div>
 <label class="field">What's your name?<input id="sname" required maxlength="60" autocomplete="name" placeholder="Full name"></label>
 <label class="field">Grade and section<input id="ssection" required maxlength="40" placeholder="Example: 11 ACAD D"></label>
 <label class="field">Age<input id="sage" type="number" required min="10" max="99" inputmode="numeric"></label>
@@ -128,6 +128,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
 <h2 class="t">📊 Admin dashboard</h2>
 <div class="stats">
 <div class="stat"><b id="opens">0</b><span>Website opens</span></div>
+<div class="stat"><b id="signs">0</b><span>Signed up</span></div>
 <div class="stat"><b id="subs">0</b><span>Surveys submitted</span></div>
 <div class="stat"><b id="rate">0%</b><span>Opens that submitted</span></div>
 </div>
@@ -184,10 +185,11 @@ let api;
 async function makeApi(){
   if(DEMO) return {
     async countOpen(){store.set("opens",store.get("opens",0)+1)},
+    async signUp(r){store.set("signups",[...store.get("signups",[]),r])},
     async save(r){store.set("responses",[...store.get("responses",[]),r])},
     async login(e,p){if(e!=="admin@demo.com"||p!=="demo123")throw new Error("bad login")},
     async logout(){},
-    async load(){return {opens:store.get("opens",0),rows:store.get("responses",[])}}
+    async load(){return {opens:store.get("opens",0),rows:store.get("responses",[]),signups:store.get("signups",[])}}
   };
   const V="https://www.gstatic.com/firebasejs/12.18.0/";
   const [A,F,U]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-firestore.js"),import(V+"firebase-auth.js")]);
@@ -195,12 +197,13 @@ async function makeApi(){
   const stats=F.doc(db,"stats","site");
   return {
     countOpen:()=>F.setDoc(stats,{opens:F.increment(1)},{merge:true}),
+    signUp:r=>F.addDoc(F.collection(db,"signups"),r),
     save:r=>F.addDoc(F.collection(db,"responses"),r),
     login:(e,p)=>U.signInWithEmailAndPassword(auth,e,p),
     logout:()=>U.signOut(auth),
     async load(){
-      const [s,all]=await Promise.all([F.getDoc(stats),F.getDocs(F.collection(db,"responses"))]);
-      return {opens:s.exists()?s.data().opens:0,rows:all.docs.map(d=>d.data())};
+      const [s,all,su]=await Promise.all([F.getDoc(stats),F.getDocs(F.collection(db,"responses")),F.getDocs(F.collection(db,"signups"))]);
+      return {opens:s.exists()?s.data().opens:0,rows:all.docs.map(d=>d.data()),signups:su.docs.map(d=>d.data())};
     }
   };
 }
@@ -230,7 +233,9 @@ $("signup").addEventListener("submit",e=>{
   e.preventDefault();
   const name=$("sname").value.trim(),section=$("ssection").value.trim();
   if(!name||!section){$("sname").value=name;$("ssection").value=section;e.target.reportValidity();return}
-  student={name,section,age:Number($("sage").value),gender:$("sgender").value};
+  student={name,section,age:Number($("sage").value),gender:$("sgender").value,sid:Date.now().toString(36)+Math.random().toString(36).slice(2)};
+  const record={...student,date:new Date().toISOString()};
+  ready.then(()=>api.signUp(record)).catch(err=>console.warn("Sign up not saved",err));
   show("survey");$("survey").scrollIntoView();
 });
 
@@ -324,14 +329,14 @@ $("logout").addEventListener("click",async()=>{
 
 const percent=(n,total)=>total?Math.round(n/total*100):0;
 async function render(){
-  const {opens,rows}=await api.load();
+  const {opens,rows,signups}=await api.load();
   $("opens").textContent=opens;
+  $("signs").textContent=signups.length;
   $("subs").textContent=rows.length;
   $("rate").textContent=Math.min(100,percent(rows.length,opens))+"%";
   const out=$("out");out.replaceChildren();
-  if(!rows.length){out.append(el("p","No responses yet.","msg"));return}
-
-  Q.forEach((q,i)=>{
+  if(!rows.length)out.append(el("p","No submitted surveys yet.","msg"));
+  else Q.forEach((q,i)=>{
     out.append(el("h4",(i+1)+". "+q.t));
     q.o.forEach(o=>{
       const n=rows.filter(r=>r.answers?.[q.id]===o).length,p=percent(n,rows.length);
@@ -340,13 +345,15 @@ async function render(){
     });
   });
 
-  out.append(el("h4","Students who answered"));
+  out.append(el("h4","Students who signed up"));
+  if(!signups.length){out.append(el("p","No sign ups yet.","msg"));return}
+  const done=new Map(rows.map(r=>[r.sid,r]));
   const table=el("table"),head=el("tr");
-  ["Name","Section","Age","Gender","Score","Date"].forEach(t=>head.append(el("th",t)));
+  ["Name","Section","Age","Gender","Status","Score","Date"].forEach(t=>head.append(el("th",t)));
   table.append(head);
-  rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(r=>{
-    const tr=el("tr");
-    [r.name,r.section,r.age,r.gender,r.score+"%",new Date(r.date).toLocaleDateString()].forEach(v=>tr.append(el("td",v)));
+  signups.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(u=>{
+    const r=done.get(u.sid),tr=el("tr");
+    [u.name,u.section,u.age,u.gender,r?"Finished":"Not finished",r?r.score+"%":"-",new Date(u.date).toLocaleDateString()].forEach(v=>tr.append(el("td",v)));
     table.append(tr);
   });
   const wrap=el("div",undefined,"scroll");wrap.append(table);out.append(wrap);
